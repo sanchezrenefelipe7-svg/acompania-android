@@ -1,0 +1,46 @@
+
+name: Compilar APK Acompania 1.2
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extraer proyecto
+        run: unzip -q Acompania_Android_1.2_fuente.zip -d proyecto
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Preparar SDK Android
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Compilar APK
+        working-directory: proyecto
+        run: gradle --no-daemon assembleDebug
+
+      - name: Preparar archivo instalable
+        run: cp proyecto/app/build/outputs/apk/debug/app-debug.apk Acompania_Android_1.2.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Acompania_Android_1.2
+          path: Acompania_Android_1.2.apk
+          if-no-files-found: error
+          
