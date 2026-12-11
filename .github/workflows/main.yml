@@ -1,7 +1,4 @@
 
-
-
-
 name: Compilar APK Acompania 1.7
 
 on:
@@ -21,6 +18,10 @@ jobs:
 
       - name: Extraer proyecto
         run: unzip -q Acompania_Android_1.7_fuente.zip -d proyecto
+
+      - name: Corregir lector QR
+        run: |
+          find proyecto -name "*.java" -exec sed -i 's/IntentIntegrator\.QR_CODE_TYPES/IntentIntegrator.QR_CODE/g' {} +
 
       - uses: actions/setup-java@v4
         with:
@@ -51,4 +52,6 @@ jobs:
           path: Acompania_Android_1.7.apk
           if-no-files-found: error
           
-          
+
+
+
